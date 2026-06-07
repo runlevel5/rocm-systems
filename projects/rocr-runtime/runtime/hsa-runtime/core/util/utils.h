@@ -67,6 +67,29 @@
 #include "intrin.h"
 #endif
 
+// Portable equivalents of the x86 intrinsics used throughout the runtime.
+#if defined(__GNUC__) && !defined(__i386__) && !defined(__x86_64__)
+static __inline__ void _mm_pause(void) {
+#if defined(__PPC64__)
+  __asm__ __volatile__("or 27,27,27");
+#elif defined(__aarch64__)
+  __asm__ __volatile__("yield");
+#endif
+}
+
+static __inline__ void _mm_sfence(void) { __atomic_thread_fence(__ATOMIC_SEQ_CST); }
+
+static __inline__ void _mm_mfence(void) { __atomic_thread_fence(__ATOMIC_SEQ_CST); }
+
+static __inline__ void _mm_clflush(const void* p) {
+#if defined(__PPC64__)
+  __asm__ __volatile__("dcbf 0,%0; sync" : : "r"(p) : "memory");
+#elif defined(__aarch64__)
+  __asm__ __volatile__("dc civac, %0; dsb sy" : : "r"(p) : "memory");
+#endif
+}
+#endif
+
 namespace rocr {
 extern FILE* log_file;
 extern uint8_t log_flags[8];
