@@ -111,6 +111,8 @@ void Os::spinPause() {
   _mm_pause();
 #elif defined(ATI_ARCH_ARM)
   __asm__ __volatile__("yield");
+#elif defined(ATI_ARCH_PPC64)
+  __asm__ __volatile__("or 27,27,27");
 #endif
 }
 
